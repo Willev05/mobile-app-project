@@ -37,7 +37,6 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         return posts.size
     }
 
-    // Refreshing the whole list keeps this small prototype easy to understand.
     @SuppressLint("NotifyDataSetChanged")
     fun updatePosts(newPosts: List<FeedPost>) {
         posts = newPosts
@@ -46,7 +45,6 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 }
 
 
-// A single post displayed in the feed. Matches the Post fields in our UML.
 data class FeedPost(
     val id: Long,
     val authorUsername: String,
