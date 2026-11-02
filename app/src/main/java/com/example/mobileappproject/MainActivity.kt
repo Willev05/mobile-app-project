@@ -1,5 +1,6 @@
 package com.example.mobileappproject
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -40,10 +41,13 @@ class MainActivity : AppCompatActivity() {
             if (password != user.password) {
                 etPassword.error = "Password is invalid!"
                 etPassword.requestFocus()
+                return@setOnClickListener
             }
 
-            //TODO: Switch activities!
             Toast.makeText(this, "Logged in!", Toast.LENGTH_SHORT).show()
+            val intentForFeed = Intent(this, FeedActivity::class.java)
+            startActivity(intentForFeed)
+            finish()
         }
 
         btnSignup.setOnClickListener {
