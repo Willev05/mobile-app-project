@@ -46,6 +46,8 @@ class MainActivity : AppCompatActivity() {
 
             Toast.makeText(this, "Logged in!", Toast.LENGTH_SHORT).show()
             val intentForFeed = Intent(this, FeedActivity::class.java)
+            intentForFeed.putExtra(FeedActivity.EXTRA_USERNAME, username)
+            intentForFeed.putExtra(FeedActivity.EXTRA_USERID, user.id)
             startActivity(intentForFeed)
             finish()
         }

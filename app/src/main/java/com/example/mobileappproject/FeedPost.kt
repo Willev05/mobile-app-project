@@ -1,8 +1,10 @@
 package com.example.mobileappproject
 
 data class FeedPost(
-    val id: Long,
-    val authorUsername: String,
+    val id: Long = 0,
+    val authorUsername: String? = null,
+    val authorID: Long,
     val caption: String,
-    val timestamp: Long
+    val mediaURL: String? = null,
+    val timestamp: String? = null
 )

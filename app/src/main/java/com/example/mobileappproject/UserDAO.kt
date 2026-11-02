@@ -24,7 +24,8 @@ class UserDAO(context: Context) {
         if (cursor.moveToFirst()) {
             foundUser = User(
                 username = cursor.getString(cursor.getColumnIndexOrThrow("username")),
-                password = cursor.getString(cursor.getColumnIndexOrThrow("password"))
+                password = cursor.getString(cursor.getColumnIndexOrThrow("password")),
+                id = cursor.getLong(cursor.getColumnIndexOrThrow("id"))
             )
         }
         cursor.close()
