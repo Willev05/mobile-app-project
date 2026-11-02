@@ -72,7 +72,6 @@ class FeedActivity : AppCompatActivity() {
         postList.visibility = if (matchingPosts.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    // Build the small popup here instead of using a third XML layout.
     private fun showCreatePostDialog() {
         val captionInput = EditText(this)
         captionInput.id = android.R.id.input
@@ -118,8 +117,6 @@ class FeedActivity : AppCompatActivity() {
 }
 
 
-// Demo data only. This list is cleared when Android ends the app process.
-// Later, the database teammate can replace these two functions with SQLite calls.
 object TemporaryPostStore {
     private val now = System.currentTimeMillis()
     private var nextId = 5L
