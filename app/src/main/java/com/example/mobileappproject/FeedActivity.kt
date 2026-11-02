@@ -25,6 +25,8 @@ class FeedActivity : AppCompatActivity() {
     private lateinit var postList: RecyclerView
     private lateinit var emptyMessage: TextView
     private var currentUsername = "demo_student"
+    private var currentUserid = -1L
+    private lateinit var postDAO: PostDAO
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,8 +43,12 @@ class FeedActivity : AppCompatActivity() {
             insets
         }
 
+        postDAO = PostDAO(this)
+
         val usernameFromLogin = intent.getStringExtra(EXTRA_USERNAME)?.trim()?.removePrefix("@")
         if (!usernameFromLogin.isNullOrBlank()) currentUsername = usernameFromLogin
+
+        currentUserid = intent.getLongExtra(EXTRA_USERID, -1)
 
         searchInput = findViewById(R.id.feedSearchInput)
         postList = findViewById(R.id.feedRecyclerView)
@@ -63,16 +69,14 @@ class FeedActivity : AppCompatActivity() {
 
     private fun displayPosts() {
         val query = searchInput.text.toString().trim().removePrefix("@")
-        val matchingPosts = TemporaryPostStore.getPosts().filter { post ->
-            post.caption.contains(query, ignoreCase = true) ||
-                post.authorUsername.contains(query, ignoreCase = true)
-        }
+
+        val matchingPosts = postDAO.getPostsFromLikeUsernameCaption(query)
+
         postAdapter.updatePosts(matchingPosts)
         emptyMessage.visibility = if (matchingPosts.isEmpty()) View.VISIBLE else View.GONE
         postList.visibility = if (matchingPosts.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    // Build the small popup here instead of using a third XML layout.
     private fun showCreatePostDialog() {
         val captionInput = EditText(this)
         captionInput.id = android.R.id.input
@@ -100,7 +104,10 @@ class FeedActivity : AppCompatActivity() {
                 if (caption.isEmpty()) {
                     captionInput.error = "Enter some text before posting."
                 } else {
-                    TemporaryPostStore.addPost(currentUsername, caption)
+                    postDAO.insert(FeedPost(
+                        authorID = currentUserid,
+                        caption = caption
+                    ))
                     searchInput.text.clear()
                     displayPosts()
                     postList.scrollToPosition(0)
@@ -114,30 +121,6 @@ class FeedActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_USERNAME = "username"
-    }
-}
-
-
-// Demo data only. This list is cleared when Android ends the app process.
-// Later, the database teammate can replace these two functions with SQLite calls.
-object TemporaryPostStore {
-    private val now = System.currentTimeMillis()
-    private var nextId = 5L
-    private val posts = mutableListOf(
-        FeedPost(1, "maya", "Anyone studying at the library this afternoon? I'm reviewing my mobile development notes.", now - 20 * 60_000),
-        FeedPost(2, "alex", "Pickup basketball after class? All skill levels welcome!", now - 55 * 60_000),
-        FeedPost(3, "cam", "Welcome to Ridgeback Connect! What is happening on campus this week?", now - 2 * 3_600_000),
-        FeedPost(4, "sam", "Looking for a study group for the next assignment. Leave a post if you are interested.", now - 4 * 3_600_000)
-    )
-
-    fun getPosts(): List<FeedPost> {
-        return posts.toList()
-    }
-
-    fun addPost(authorUsername: String, caption: String) {
-        require(caption.isNotBlank() && caption.length <= 500)
-        val post = FeedPost(nextId, authorUsername, caption.trim(), System.currentTimeMillis())
-        posts.add(0, post)
-        nextId++
+        const val EXTRA_USERID = "userid"
     }
 }

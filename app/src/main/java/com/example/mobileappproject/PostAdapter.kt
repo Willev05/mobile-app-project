@@ -6,8 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import java.text.DateFormat
-import java.util.Date
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
 class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -28,8 +26,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
-        holder.date.text = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-            .format(Date(post.timestamp))
+        holder.date.text = post.timestamp
         holder.content.text = post.caption
     }
 
@@ -37,19 +34,9 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         return posts.size
     }
 
-    // Refreshing the whole list keeps this small prototype easy to understand.
     @SuppressLint("NotifyDataSetChanged")
     fun updatePosts(newPosts: List<FeedPost>) {
         posts = newPosts
         notifyDataSetChanged()
     }
 }
-
-
-// A single post displayed in the feed. Matches the Post fields in our UML.
-data class FeedPost(
-    val id: Long,
-    val authorUsername: String,
-    val caption: String,
-    val timestamp: Long
-)

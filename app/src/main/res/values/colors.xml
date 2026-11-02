@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="main_view_background">#F3F7FC</color>
+    <color name="blue_text">#164F91</color>
+    <color name="header_black">#172C49</color>
+    <color name="subheader_black">#53647A</color>
+    <color name="button_orange">#AA4608</color>
+    <color name="black_text">#172C49</color>
 </resources>

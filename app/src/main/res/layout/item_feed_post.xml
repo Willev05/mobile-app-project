@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="10dp"
     app:cardElevation="0dp"
     app:strokeColor="#D6E0EE"
@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="16sp"
-            android:textColor="#164F91"
+            android:textColor="@color/blue_text"
             android:fontFamily="sans-serif-medium"
             tools:text="maya" />
 
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textSize="12sp"
-            android:textColor="#53647A"
+            android:textColor="@color/subheader_black"
             tools:text="Nov 1, 2026, 3:00 PM" />
 
         <TextView
@@ -42,7 +42,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingExtra="4dp"
             android:textSize="15sp"
-            android:textColor="#172C49"
+            android:textColor="@color/black_text"
             tools:text="Anyone studying at the library this afternoon?" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
