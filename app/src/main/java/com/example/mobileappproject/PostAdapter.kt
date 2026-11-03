@@ -4,8 +4,10 @@ import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import androidx.core.net.toUri
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
 class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -15,6 +17,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         val username: TextView = view.findViewById(R.id.feedPostUsername)
         val date: TextView = view.findViewById(R.id.feedPostDate)
         val content: TextView = view.findViewById(R.id.feedPostContent)
+        val image: ImageView = view.findViewById(R.id.feedPostMedia)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -28,6 +31,13 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         holder.username.text = "@${post.authorUsername}"
         holder.date.text = post.timestamp
         holder.content.text = post.caption
+        if (post.mediaURL != null) {
+            holder.image.setImageURI(post.mediaURL.toUri())
+            holder.image.visibility = View.VISIBLE
+        }
+        else {
+            holder.image.visibility = View.GONE
+        }
     }
 
     override fun getItemCount(): Int {

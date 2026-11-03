@@ -1,17 +1,14 @@
 package com.example.mobileappproject
 
-import android.os.Bundle
 import android.content.Intent
-import android.text.InputFilter
-import android.text.InputType
-import android.view.Gravity
+import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -29,6 +26,26 @@ class FeedActivity : AppCompatActivity() {
     private var currentUsername = "demo_student"
     private var currentUserid = -1L
     private lateinit var postDAO: PostDAO
+    private val newPostActivityLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            val data = result.data!!
+            val caption = data.getStringExtra(NewPostActivity.EXTRA_CAPTION)
+            val mediaURL = data.getStringExtra(NewPostActivity.EXTRA_MEDIAURL)
+
+            postDAO.insert(FeedPost(
+                authorID = currentUserid,
+                caption = caption!!, //Will be not null since it is required on the other side.
+                mediaURL = mediaURL
+            ))
+
+            searchInput.text.clear()
+            displayPosts()
+            postList.scrollToPosition(0)
+            Toast.makeText(this, "Your post was added to this demo feed.", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,7 +77,9 @@ class FeedActivity : AppCompatActivity() {
         postList.adapter = postAdapter
 
         searchInput.doOnTextChanged { _, _, _, _ -> displayPosts() }
-        findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener { showCreatePostDialog() }
+        findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener {
+            newPostActivityLauncher.launch(Intent(this, NewPostActivity::class.java))
+        }
         displayPosts()
 
         // button to map activity
@@ -85,48 +104,6 @@ class FeedActivity : AppCompatActivity() {
         postAdapter.updatePosts(matchingPosts)
         emptyMessage.visibility = if (matchingPosts.isEmpty()) View.VISIBLE else View.GONE
         postList.visibility = if (matchingPosts.isEmpty()) View.GONE else View.VISIBLE
-    }
-
-    private fun showCreatePostDialog() {
-        val captionInput = EditText(this)
-        captionInput.id = android.R.id.input
-        captionInput.hint = "What would you like to share?"
-        captionInput.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
-            InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        captionInput.minLines = 4
-        captionInput.maxLines = 8
-        captionInput.gravity = Gravity.TOP or Gravity.START
-        captionInput.filters = arrayOf(InputFilter.LengthFilter(500))
-        val padding = (20 * resources.displayMetrics.density).toInt()
-        captionInput.setPadding(padding, padding / 2, padding, padding / 2)
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Create a post")
-            .setMessage("Posting as @$currentUsername\nTemporary text post, up to 500 characters.")
-            .setView(captionInput)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Post", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val caption = captionInput.text.toString().trim()
-                if (caption.isEmpty()) {
-                    captionInput.error = "Enter some text before posting."
-                } else {
-                    postDAO.insert(FeedPost(
-                        authorID = currentUserid,
-                        caption = caption
-                    ))
-                    searchInput.text.clear()
-                    displayPosts()
-                    postList.scrollToPosition(0)
-                    dialog.dismiss()
-                    Toast.makeText(this, "Your post was added to this demo feed.", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-        dialog.show()
     }
 
     companion object {
