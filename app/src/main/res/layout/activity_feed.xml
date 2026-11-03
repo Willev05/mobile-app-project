@@ -72,17 +72,37 @@
             android:textColorHint="@color/subheader_black"
             android:textSize="14sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/feedCreatePostButton"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="8dp"
-            android:text="+ New post"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="15sp"
-            app:backgroundTint="@color/button_orange"
-            app:cornerRadius="10dp" />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="0dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/feedCreatePostButton"
+                android:layout_width="165dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:text="+ New post"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                app:backgroundTint="@color/button_orange"
+                app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mapButton"
+                android:layout_width="165dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:text="View Map"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                app:backgroundTint="@color/button_orange"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <FrameLayout

@@ -1,6 +1,7 @@
 package com.example.mobileappproject
 
 import android.os.Bundle
+import android.content.Intent
 import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
@@ -18,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 
 class FeedActivity : AppCompatActivity() {
     private lateinit var postAdapter: PostAdapter
@@ -60,6 +62,14 @@ class FeedActivity : AppCompatActivity() {
         searchInput.doOnTextChanged { _, _, _, _ -> displayPosts() }
         findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener { showCreatePostDialog() }
         displayPosts()
+
+        // button to map activity
+        val mapButton = findViewById<MaterialButton>(R.id.mapButton)
+
+        mapButton.setOnClickListener {
+            val intent = Intent(this, MapActivity::class.java)
+            startActivity(intent)
+        }
     }
 
     override fun onResume() {
