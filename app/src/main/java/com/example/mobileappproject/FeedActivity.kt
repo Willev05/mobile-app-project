@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 
 class FeedActivity : AppCompatActivity() {
     private lateinit var postAdapter: PostAdapter
@@ -80,6 +81,14 @@ class FeedActivity : AppCompatActivity() {
             newPostActivityLauncher.launch(Intent(this, NewPostActivity::class.java))
         }
         displayPosts()
+
+        // button to map activity
+        val mapButton = findViewById<MaterialButton>(R.id.mapButton)
+
+        mapButton.setOnClickListener {
+            val intent = Intent(this, MapActivity::class.java)
+            startActivity(intent)
+        }
     }
 
     override fun onResume() {
