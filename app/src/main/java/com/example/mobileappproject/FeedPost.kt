@@ -6,5 +6,9 @@ data class FeedPost(
     val authorID: Long,
     val caption: String,
     val mediaURL: String? = null,
-    val timestamp: String? = null
+    val timestamp: String? = null,
+
+    // Optional geographic coordinates associated with the post
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
