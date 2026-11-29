@@ -1,104 +1,75 @@
 package com.example.mobileappproject
 
-import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.MotionEvent
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
 
-class MapActivity : AppCompatActivity() {
+class MapActivity : AppCompatActivity(), OnMapReadyCallback {
+    // Constants for the intent extras
 
-    private lateinit var imageView: ImageView
-    private lateinit var zoomInButton: TextView
-    private lateinit var zoomOutButton: TextView
+    companion object {
+        const val EXTRA_LATITUDE = "latitude"
+        const val EXTRA_LONGITUDE = "longitude"
+    }
 
-    private var zoomLevel = 1.0f
-
-    private val minZoom = 1.0f
-    private val maxZoom = 3.0f
-    private val zoomStep = 0.25f
-
-    private var lastX = 0f
-    private var lastY = 0f
+    private var googleMap: GoogleMap? = null
 
     private lateinit var backButton: TextView
 
-    @SuppressLint("ClickableViewAccessibility")
+    // Fallback used if the intent doesn't include coordinates
+    private val defaultLocation = LatLng(43.9458, -78.8966)
+
+    private var targetLocation: LatLng = defaultLocation
+
+    private val defaultZoom = 16f
+    private val minZoom = 12f
+    private val maxZoom = 20f
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_map)
 
-        imageView = findViewById(R.id.imageView)
-        zoomInButton = findViewById(R.id.zoomInButton)
-        zoomOutButton = findViewById(R.id.zoomOutButton)
-
-        // Zoom in
-        zoomInButton.setOnClickListener {
-            if (zoomLevel < maxZoom) {
-                zoomLevel = (zoomLevel + zoomStep).coerceAtMost(maxZoom)
-                updateZoom()
-            }
+        // Read coordinates sent from the previous screen
+        val lat = intent.getDoubleExtra(EXTRA_LATITUDE, Double.NaN)
+        val lng = intent.getDoubleExtra(EXTRA_LONGITUDE, Double.NaN)
+        // if the intent doesn't include coordinates, use the default
+        if (!lat.isNaN() && !lng.isNaN()) {
+            targetLocation = LatLng(lat, lng)
         }
 
-        // Zoom out
-        zoomOutButton.setOnClickListener {
-            if (zoomLevel > minZoom) {
-                zoomLevel = (zoomLevel - zoomStep).coerceAtLeast(minZoom)
-                updateZoom()
-            }
-        }
-
-        // Touch and drag functionality
-        imageView.setOnTouchListener { view, event ->
-
-            when (event.action) {
-
-                MotionEvent.ACTION_DOWN -> {
-                    lastX = event.rawX
-                    lastY = event.rawY
-                    true
-                }
-
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - lastX
-                    val dy = event.rawY - lastY
-
-                    view.translationX += dx
-                    view.translationY += dy
-
-                    lastX = event.rawX
-                    lastY = event.rawY
-
-                    true
-                }
-
-                MotionEvent.ACTION_UP,
-                MotionEvent.ACTION_CANCEL -> {
-                    true
-                }
-
-                else -> false
-            }
-        }
-
-        // back button function
+        // Set up the back button
         backButton = findViewById(R.id.backButton)
-
         backButton.setOnClickListener {
             finish()
-
         }
+
+        // set up the map
+        val mapFragment = supportFragmentManager
+            .findFragmentById(R.id.mapFragment) as SupportMapFragment
+        mapFragment.getMapAsync(this)
     }
 
-    private fun updateZoom() {
-        imageView.scaleX = zoomLevel
-        imageView.scaleY = zoomLevel
+    override fun onMapReady(map: GoogleMap) {
+        googleMap = map
 
-        // Reset position when returning to original zoom
-        if (zoomLevel == minZoom) {
-            imageView.translationX = 0f
-            imageView.translationY = 0f
-        }
+        // Set up the map UI settings
+        map.uiSettings.isZoomControlsEnabled = true
+        map.uiSettings.isMapToolbarEnabled = false
+
+        // Set up the map zoom limits
+        map.setMinZoomPreference(minZoom)
+        map.setMaxZoomPreference(maxZoom)
+
+        // Jump straight to the location from the intent
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(targetLocation, defaultZoom))
+
+        // Optional: drop a pin at that spot
+        map.addMarker(MarkerOptions().position(targetLocation))
     }
 }

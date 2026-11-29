@@ -57,5 +57,19 @@
             app:layout_constraintBottom_toTopOf="@id/btnPost"
             android:layout_marginTop="12dp"
             android:visibility="gone"/>
+
+        <!-- Button to view the post's location on the campus map -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/feedPostLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/view_on_map"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:visibility="gone"
+            app:backgroundTint="@color/button_orange"
+            app:cornerRadius="10dp"
+            tools:visibility="visible" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

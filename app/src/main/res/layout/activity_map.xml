@@ -8,7 +8,7 @@
     android:orientation="vertical"
     android:background="@color/main_view_background"
     android:focusableInTouchMode="true"
-    tools:context=".FeedActivity">
+    tools:context=".MapActivity">
 
     <!-- Header -->
     <LinearLayout
@@ -35,18 +35,6 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.1" />
 
-            <TextView
-                android:id="@+id/backButton"
-                android:layout_width="48dp"
-                android:layout_height="20dp"
-                android:gravity="center"
-                android:text="Back"
-                android:textSize="10sp"
-                android:textColor="#333333"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true" />
-
         </LinearLayout>
 
         <View
@@ -54,6 +42,21 @@
             android:layout_height="3dp"
             android:layout_marginTop="8dp"
             android:background="#F28C28" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="16dp"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            app:backgroundTint="@color/button_orange"
+            app:cornerRadius="10dp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -96,57 +99,12 @@
         android:clipToOutline="true"
         android:elevation="4dp">
 
-        <!-- Map image -->
-        <ImageView
-            android:id="@+id/imageView"
+        <!-- Google Maps -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapFragment"
+            android:name="com.google.android.gms.maps.SupportMapFragment"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@drawable/map" />
-
-        <!-- Floating zoom controls -->
-        <LinearLayout
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:layout_margin="12dp"
-            android:orientation="vertical"
-            android:background="#FFFFFF"
-            android:elevation="6dp">
-
-            <TextView
-                android:id="@+id/zoomInButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:gravity="center"
-                android:text="+"
-                android:textSize="28sp"
-                android:textColor="#333333"
-                android:fontFamily="sans-serif"
-                android:background="#FFFFFF"
-                android:clickable="true"
-                android:focusable="true" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#DDDDDD" />
-
-            <TextView
-                android:id="@+id/zoomOutButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:gravity="center"
-                android:text="-"
-                android:textSize="28sp"
-                android:textColor="#333333"
-                android:fontFamily="sans-serif"
-                android:background="#FFFFFF"
-                android:clickable="true"
-                android:focusable="true" />
-
-        </LinearLayout>
-
+            android:layout_height="match_parent" />
     </FrameLayout>
 
     <!-- Footer -->
