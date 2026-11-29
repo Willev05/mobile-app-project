@@ -8,10 +8,12 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
@@ -23,19 +25,20 @@ class NewPostActivity : AppCompatActivity() {
     private lateinit var ivImage: ImageView
     private lateinit var btnPost: Button
     private lateinit var btnBack: Button
-    private var mediaURL: String? = null
+    private var mediaURI: Uri? = null
+    private lateinit var postDAO: PostDAO
 
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            mediaURL = saveImageToInternalStorage(uri)
+            mediaURI = uri
             ivImage.setImageURI(uri)
             ivImage.visibility = View.VISIBLE
         }
         else {
-            ivImage.visibility = View.VISIBLE
-            mediaURL = null
+            ivImage.visibility = View.INVISIBLE
+            mediaURI = null
         }
     }
 
@@ -43,12 +46,15 @@ class NewPostActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_new_post)
+        postDAO = PostDAO(this)
 
         etCaption = findViewById(R.id.etCaption)
         btnUpload = findViewById(R.id.btnUpload)
         btnPost = findViewById(R.id.btnPost)
         btnBack = findViewById(R.id.btnBack)
         ivImage = findViewById(R.id.ivImage)
+
+        val username = intent.getStringExtra(EXTRA_USERNAME)
 
         btnBack.setOnClickListener {
             finish()
@@ -62,9 +68,36 @@ class NewPostActivity : AppCompatActivity() {
             }
 
             val resultIntent = Intent()
-            resultIntent.putExtra(EXTRA_CAPTION, etCaption.text.toString())
-            if (mediaURL != null){
-                resultIntent.putExtra(EXTRA_MEDIAURL, mediaURL)
+
+            if (mediaURI == null) {
+                postDAO.insert(FeedPost(
+                    authorUsername = username ?: "MissingUsername",
+                    caption = etCaption.text.toString(), //Will be not null since it is required on the other side.
+                    mediaURL = "",
+                    mediaType = "None"
+                ), {isComplete ->
+                    if (isComplete) {
+                        Toast.makeText(this, "Post Saved!", Toast.LENGTH_SHORT).show()
+                    }
+                    else {
+                        Toast.makeText(this, "Post was not saved.", Toast.LENGTH_SHORT).show()
+                    }
+                })
+            }
+            else {
+                postDAO.insert(FeedPost(
+                    authorUsername = username ?: "MissingUsername",
+                    caption = etCaption.text.toString(), //Will be not null since it is required on the other side.
+                    mediaURL = "",
+                    mediaType = "Image"
+                ), mediaURI!!, { isComplete ->
+                    if (isComplete) {
+                        Toast.makeText(this, "Post Saved!", Toast.LENGTH_SHORT).show()
+                    }
+                    else {
+                        Toast.makeText(this, "Post was not saved.", Toast.LENGTH_SHORT).show()
+                    }
+                })
             }
 
             setResult(RESULT_OK, resultIntent)
@@ -82,28 +115,7 @@ class NewPostActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveImageToInternalStorage(uri: Uri): String? {
-        return try {
-            val inputStream = contentResolver.openInputStream(uri) ?: return null
-
-            val fileName = "post_${System.currentTimeMillis()}.jpg"
-            val file = File(filesDir, fileName)
-
-            val outputStream = FileOutputStream(file)
-            inputStream.copyTo(outputStream)
-
-            inputStream.close()
-            outputStream.close()
-
-            file.absolutePath
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
-
     companion object {
-        const val EXTRA_CAPTION = "caption"
-        const val EXTRA_MEDIAURL = "mediaURL"
+        const val EXTRA_USERNAME = "EXTRA_USERNAME"
     }
 }

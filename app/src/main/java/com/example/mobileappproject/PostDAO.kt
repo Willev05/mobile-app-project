@@ -14,7 +14,6 @@ import java.io.ByteArrayOutputStream
 class PostDAO(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val storageRef = FirebaseStorage.getInstance().reference
-    private val userCache = mutableMapOf<Long, String>()
 
     fun getPosts(onResult: (List<FeedPost>) -> Unit) {
         db.collection("posts")
@@ -22,49 +21,21 @@ class PostDAO(context: Context) {
             .addSnapshotListener { snapshots, error ->
                 if (error != null || snapshots == null) return@addSnapshotListener
 
-                val posts =mutableListOf<FeedPost>()
-                val userIDsToFetch = mutableSetOf<Long>()
+                val posts = mutableListOf<FeedPost>()
 
                 snapshots.forEach { document ->
-                    val userID = document.getLong("user_id") ?: -1L
-                    val cachedUsername = userCache[userID] ?: "Loading..."
                     posts.add(
                         FeedPost(
-                            id = document.id.hashCode().toLong(),
-                            authorID = userID,
-                            authorUsername = cachedUsername,
+                            id = document.id,
+                            authorUsername = document.getString("username") ?: "",
                             caption = document.getString("caption") ?: "",
                             mediaURL = document.getString("media_url") ?: "",
                             mediaType = document.getString("media_type") ?: "None",
-                            timestamp = document.getString("created_timestamp")
+                            timestamp = document.getLong("created_timestamp") ?: 0L
                         )
                     )
-
-                    if (userID != -1L && !userCache.containsKey(userID)) {
-                        userIDsToFetch.add(userID)
-                    }
                 }
-
-                if (userIDsToFetch.isNotEmpty()) {
-                    db.collection("users")
-                        .whereIn(FieldPath.documentId(), userIDsToFetch.take(10))
-                        .get()
-                        .addOnSuccessListener { userSnapshots ->
-                            userSnapshots.forEach { document ->
-                                userCache[document.id.hashCode().toLong()] = document.getString("username") ?: "Unknown"
-                            }
-                            posts.forEach { post ->
-                                if (userCache.contains(post.authorID)) {
-                                    post.authorUsername = userCache[post.authorID]
-                                }
-                            }
-                            onResult(posts)
-                        }
-                        .addOnFailureListener { onResult(posts) }
-                }
-                else {
-                    onResult(posts)
-                }
+                onResult(posts)
             }
     }
 
@@ -118,7 +89,7 @@ class PostDAO(context: Context) {
 
     private fun savePostToFirestore(post: FeedPost, mediaUrl: String, onComplete: (Boolean) -> Unit) {
         val postMap = hashMapOf(
-            "user_id" to post.authorID,
+            "username" to post.authorUsername,
             "caption" to post.caption,
             "media_url" to mediaUrl,
             "media_type" to post.mediaType,

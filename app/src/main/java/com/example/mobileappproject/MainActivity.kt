@@ -30,26 +30,25 @@ class MainActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             val username = etUsername.text.toString()
             val password = etPassword.text.toString()
-            val user = userDAO.getUserFromUsername(username)
+            userDAO.getUserFromUsername(username, {user ->
+                if (user == null) {
+                    etUsername.error = "Username does not exist! Try to signup?"
+                    etUsername.requestFocus()
+                    return@getUserFromUsername
+                }
 
-            if (user == null) {
-                etUsername.error = "Username does not exist! Try to signup?"
-                etUsername.requestFocus()
-                return@setOnClickListener
-            }
+                if (password != user.password) {
+                    etPassword.error = "Password is invalid!"
+                    etPassword.requestFocus()
+                    return@getUserFromUsername
+                }
 
-            if (password != user.password) {
-                etPassword.error = "Password is invalid!"
-                etPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            Toast.makeText(this, "Logged in!", Toast.LENGTH_SHORT).show()
-            val intentForFeed = Intent(this, FeedActivity::class.java)
-            intentForFeed.putExtra(FeedActivity.EXTRA_USERNAME, username)
-            intentForFeed.putExtra(FeedActivity.EXTRA_USERID, user.id)
-            startActivity(intentForFeed)
-            finish()
+                Toast.makeText(this, "Logged in!", Toast.LENGTH_SHORT).show()
+                val intentForFeed = Intent(this, FeedActivity::class.java)
+                intentForFeed.putExtra(FeedActivity.EXTRA_USERNAME, username)
+                startActivity(intentForFeed)
+                finish()
+            })
         }
 
         btnSignup.setOnClickListener {
@@ -57,13 +56,15 @@ class MainActivity : AppCompatActivity() {
             val password = etPassword.text.toString()
             val user = User(username = username, password = password)
 
-            if (userDAO.insert(user) == -1L){
-                etUsername.error = "Username already exists! Try to login?"
-                etUsername.requestFocus()
-                return@setOnClickListener
-            }
-
-            Toast.makeText(this, "Account made successfully, please login.", Toast.LENGTH_SHORT).show()
+            userDAO.insert(user, {complete, id ->
+                if (complete) {
+                    etUsername.error = "Username already exists! Try to login?"
+                    etUsername.requestFocus()
+                }
+                else {
+                    Toast.makeText(this, "Account made successfully, please login.", Toast.LENGTH_SHORT).show()
+                }
+            })
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

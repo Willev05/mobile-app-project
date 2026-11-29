@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.core.net.toUri
+import com.bumptech.glide.Glide
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
 class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -29,10 +30,10 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
-        holder.date.text = post.timestamp
+        holder.date.text = post.timestamp.toString()
         holder.content.text = post.caption
-        if (post.mediaURL != null) {
-            holder.image.setImageURI(post.mediaURL.toUri())
+        if (post.mediaURL != "") {
+            Glide.with(holder.image).load(post.mediaURL).placeholder(R.drawable.ic_launcher_foreground).into(holder.image)
             holder.image.visibility = View.VISIBLE
         }
         else {
