@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.core.net.toUri
 import android.content.Intent
 import android.widget.Button
+import com.bumptech.glide.Glide
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
 class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -34,12 +35,46 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
-        holder.date.text = post.timestamp
+        holder.date.text = post.timestamp.toString()
         holder.content.text = post.caption
-        if (post.mediaURL != null) {
-            holder.image.setImageURI(post.mediaURL.toUri())
+
+        // Clear the previous attachment and click action.
+        // RecyclerView reuses these views for different posts.
+        Glide.with(holder.image).clear(holder.image)
+        holder.image.setImageDrawable(null)
+        holder.image.setOnClickListener(null)
+        holder.image.visibility = View.GONE
+
+        if (post.mediaURL.isNotBlank()) {
             holder.image.visibility = View.VISIBLE
+
+            val isVideo = post.mediaType == "Video"
+
+            // Use a play icon if a video preview cannot be loaded.
+            val fallback = if (isVideo) {
+                android.R.drawable.ic_media_play
+            } else {
+                R.drawable.ic_launcher_foreground
+            }
+
+            // Load the attachment preview using the existing image loader.
+            Glide.with(holder.image)
+                .load(post.mediaURL)
+                .placeholder(fallback)
+                .error(fallback)
+                .into(holder.image)
+
+            if (isVideo) {
+                // Tapping the preview opens the video player.
+                holder.image.setOnClickListener {
+                    VideoPlayerActivity.open(
+                        holder.itemView.context,
+                        post.mediaURL
+                    )
+                }
+            }
         }
+        
         else {
             holder.image.visibility = View.GONE
         }

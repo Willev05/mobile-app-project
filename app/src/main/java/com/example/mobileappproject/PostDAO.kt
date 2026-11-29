@@ -2,47 +2,102 @@ package com.example.mobileappproject
 
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
 import android.util.Log
+import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.storage.FirebaseStorage
+import java.io.ByteArrayOutputStream
 
 class PostDAO(context: Context) {
-    private val dbHelper = AppDBHelper(context)
+    private val db = FirebaseFirestore.getInstance()
+    private val storageRef = FirebaseStorage.getInstance().reference
 
-    fun insert(feedPost: FeedPost) : Long {
-        val values = ContentValues()
-        values.put("user_id", feedPost.authorID)
-        values.put("caption", feedPost.caption)
-        values.put("mediaURL", feedPost.mediaURL)
-        return dbHelper.writableDatabase.insert("posts", null, values)
+    fun getPosts(onResult: (List<FeedPost>) -> Unit) {
+        db.collection("posts")
+            .orderBy("created_timestamp", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshots, error ->
+                if (error != null || snapshots == null) return@addSnapshotListener
+
+                val posts = mutableListOf<FeedPost>()
+
+                snapshots.forEach { document ->
+                    posts.add(
+                        FeedPost(
+                            id = document.id,
+                            authorUsername = document.getString("username") ?: "",
+                            caption = document.getString("caption") ?: "",
+                            mediaURL = document.getString("media_url") ?: "",
+                            mediaType = document.getString("media_type") ?: "None",
+                            timestamp = document.getLong("created_timestamp") ?: 0L
+                        )
+                    )
+                }
+                onResult(posts)
+            }
     }
 
-    fun getPostsFromLikeUsernameCaption(text: String) : List<FeedPost> {
-        val posts = mutableListOf<FeedPost>()
+    fun insert(post: FeedPost, onComplete: (Boolean) -> Unit) {
+        savePostToFirestore(post, "", onComplete)
+    }
 
-        val query = """
-            SELECT posts.id, posts.user_id, posts.caption, posts.mediaURL, posts.created_timestamp, users.username
-            FROM posts 
-            JOIN users ON posts.user_id = users.id 
-            WHERE users.username LIKE ? OR posts.caption LIKE ? 
-            ORDER BY posts.id DESC
-        """.trimIndent()
+    fun insert(post: FeedPost, bitmap: Bitmap, onComplete: (Boolean) -> Unit) {
+        val imageRef = storageRef.child("post_images/${System.currentTimeMillis()}.jpg")
 
-        val selectionArgs = arrayOf("%$text%", "%$text%")
-        val cursor = dbHelper.writableDatabase.rawQuery(query, selectionArgs)
+        val baos = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+        val data = baos.toByteArray()
 
-        while(cursor.moveToNext()) {
-            posts.add(
-                FeedPost(
-                    id = cursor.getLong(cursor.getColumnIndexOrThrow("posts.id")),
-                    authorUsername = cursor.getString(cursor.getColumnIndexOrThrow("username")),
-                    authorID = cursor.getLong(cursor.getColumnIndexOrThrow("user_id")),
-                    caption = cursor.getString(cursor.getColumnIndexOrThrow("caption")),
-                    mediaURL = cursor.getString(cursor.getColumnIndexOrThrow("mediaURL")),
-                    timestamp = cursor.getString(cursor.getColumnIndexOrThrow("created_timestamp"))
-                )
-            )
-        }
-        cursor.close()
-        Log.d("PostDAO", "Returning list with ${posts.size} elements for query $text.")
-        return posts
+        imageRef.putBytes(data)
+            .continueWithTask { imageRef.downloadUrl }
+            .addOnSuccessListener { downloadUri ->
+                savePostToFirestore(post, downloadUri.toString(), onComplete)
+            }
+            .addOnFailureListener { onComplete(false) }
+    }
+
+    fun insert(post: FeedPost, imageUri: Uri, onComplete: (Boolean) -> Unit) {
+        val imageRef = storageRef.child("post_images/${System.currentTimeMillis()}.jpg")
+        imageRef.putFile(imageUri)
+            .continueWithTask { imageRef.downloadUrl }
+            .addOnSuccessListener { downloadUri ->
+                savePostToFirestore(post, downloadUri.toString(), onComplete)
+            }
+            .addOnFailureListener { onComplete(false) }
+    }
+
+    fun insertWithVideo(post: FeedPost, videoUri: Uri, onComplete: (Boolean) -> Unit) {
+        val videoRef = storageRef.child("post_videos/${System.currentTimeMillis()}.mp4")
+
+        videoRef.putFile(videoUri)
+            .continueWithTask { task ->
+                if (!task.isSuccessful) {
+                    task.exception?.let { throw it }
+                }
+                videoRef.downloadUrl
+            }
+            .addOnSuccessListener { downloadUri ->
+                savePostToFirestore(post, downloadUri.toString(), onComplete)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firebase", "Video upload failed", e)
+                onComplete(false)
+            }
+    }
+
+    private fun savePostToFirestore(post: FeedPost, mediaUrl: String, onComplete: (Boolean) -> Unit) {
+        val postMap = hashMapOf(
+            "username" to post.authorUsername,
+            "caption" to post.caption,
+            "media_url" to mediaUrl,
+            "media_type" to post.mediaType,
+            "created_timestamp" to System.currentTimeMillis()
+        )
+
+        db.collection("posts").add(postMap)
+            .addOnSuccessListener { onComplete(true) }
+            .addOnFailureListener { onComplete(false) }
     }
 }
