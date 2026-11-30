@@ -4,23 +4,34 @@ import android.content.ContentValues
 import android.content.Context
 import com.google.firebase.firestore.FirebaseFirestore
 
-class UserDAO(context: Context) {
+class UserDAO {
     private val db = FirebaseFirestore.getInstance()
     private val usersCollection = db.collection("users")
 
     fun insert(user: User, onComplete: (Boolean, String?) -> Unit) {
-        val userMap = hashMapOf(
-            "username" to user.username,
-            "password" to user.password
-        )
+        val userRef = db.collection("users").document(user.username)
+        userRef.get().addOnSuccessListener { document ->
+            if (document.exists()) {
+                //Username is already taken! Fail and pass back a message.
+                onComplete(false, "Username already exists")
+            } else {
+                //Safe to create since does not exist.
+                val userMap = hashMapOf(
+                    "username" to user.username,
+                    "password" to user.password
+                )
 
-        db.collection("users").document(user.username).set(userMap)
-            .addOnSuccessListener { documentRef ->
-                onComplete(true, user.username)
+                userRef.set(userMap)
+                    .addOnSuccessListener {
+                        onComplete(true, user.username)
+                    }
+                    .addOnFailureListener { e ->
+                        onComplete(false, e.message)
+                    }
             }
-            .addOnFailureListener {
-                onComplete(false, null)
-            }
+        }.addOnFailureListener { e ->
+            onComplete(false, e.message)
+        }
     }
 
     fun getUserFromUsername(username: String, onResult: (User?) -> Unit) {

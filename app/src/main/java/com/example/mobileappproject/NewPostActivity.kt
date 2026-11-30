@@ -34,7 +34,7 @@ class NewPostActivity : AppCompatActivity() {
     private lateinit var btnBack: Button
     private lateinit var spinLocation: Spinner
     private var mediaURI: Uri? = null
-    private lateinit var postDAO: PostDAO
+    private var postDAO = PostDAO()
     private val locationDAO = LocationDAO()
     private var username: String? = null
     private var uploadDialog: AlertDialog? = null
@@ -102,7 +102,6 @@ class NewPostActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_new_post)
-        postDAO = PostDAO(this)
 
         etCaption = findViewById(R.id.etCaption)
         btnUpload = findViewById(R.id.btnUpload)

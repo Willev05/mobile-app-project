@@ -27,7 +27,7 @@ class FeedActivity : AppCompatActivity() {
     private lateinit var postList: RecyclerView
     private lateinit var emptyMessage: TextView
     private var currentUsername = ""
-    private lateinit var postDAO: PostDAO
+    private var postDAO = PostDAO()
 
     //Used to cache the posts from Firebase, and search through them.
     private lateinit var cachedPosts: List<FeedPost>
@@ -60,7 +60,6 @@ class FeedActivity : AppCompatActivity() {
             insets
         }
 
-        postDAO = PostDAO(this)
 
         val usernameFromLogin = intent.getStringExtra(EXTRA_USERNAME)?.trim()?.removePrefix("@")
         if (!usernameFromLogin.isNullOrBlank()) currentUsername = usernameFromLogin
