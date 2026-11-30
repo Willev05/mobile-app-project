@@ -75,14 +75,6 @@
             android:textSize="14sp"
             android:textColor="@color/subheader_black" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Prototype · Map Display only"
-            android:textSize="12sp"
-            android:textColor="#AA4608" />
-
     </LinearLayout>
 
     <!-- Map container with border -->
@@ -106,15 +98,5 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
     </FrameLayout>
-
-    <!-- Footer -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="10dp"
-        android:text="Database connection pending"
-        android:textSize="12sp"
-        android:textColor="@color/subheader_black" />
 
 </LinearLayout>
