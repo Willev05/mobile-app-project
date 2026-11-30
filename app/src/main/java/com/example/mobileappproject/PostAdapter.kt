@@ -11,6 +11,9 @@ import androidx.core.net.toUri
 import android.content.Intent
 import android.widget.Button
 import com.bumptech.glide.Glide
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
 class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -35,7 +38,8 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
-        holder.date.text = post.timestamp.toString()
+        holder.date.text = SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault()).format(Date(post.timestamp)
+        )
         holder.content.text = post.caption
 
         // Clear the previous attachment and click action.
