@@ -17,6 +17,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import android.content.ActivityNotFoundException
+import android.util.Log
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 
@@ -26,8 +29,10 @@ class NewPostActivity : AppCompatActivity() {
     private lateinit var ivImage: ImageView
     private lateinit var btnPost: Button
     private lateinit var btnBack: Button
+    private lateinit var spinLocation: Spinner
     private var mediaURI: Uri? = null
     private lateinit var postDAO: PostDAO
+    private val locationDAO = LocationDAO()
 
     // The new preview controls from our XML.
     private lateinit var previewContainer: View
@@ -39,6 +44,9 @@ class NewPostActivity : AppCompatActivity() {
 
     // Where the camera will save its captured photo/video.
     private var cameraURI: Uri? = null
+
+    //The saved locations from Firebase.
+    private lateinit var cachedLocations: List<Location>
 
     // Receives an existing photo or video chosen from the phone.
     private val pickImageLauncher = registerForActivityResult(
@@ -96,11 +104,27 @@ class NewPostActivity : AppCompatActivity() {
         btnPost = findViewById(R.id.btnPost)
         btnBack = findViewById(R.id.btnBack)
         ivImage = findViewById(R.id.ivImage)
+        spinLocation = findViewById(R.id.spinLocation)
 
         // Connect Kotlin variables to the views added in XML.
         previewContainer = findViewById(R.id.previewContainer)
         btnPreviewVideo = findViewById(R.id.btnPreviewVideo)
         btnRemoveMedia = findViewById(R.id.btnRemoveMedia)
+
+        //Fill the spinner with data from Firestore.
+        locationDAO.getLocations { locations ->
+            cachedLocations = locations
+            val locationNames = mutableListOf<String>()
+            locationNames.add("No Location")
+            locationNames.addAll(locations.map{it.name})
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_spinner_item,
+                locationNames
+            )
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spinLocation.adapter = adapter
+        }
 
         // Open our separate player to preview the selected video.
         btnPreviewVideo.setOnClickListener {
@@ -145,12 +169,18 @@ class NewPostActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            //Get the location spinner index. This will be used to either add the location, or set to null.
+            val spinnerIndex = spinLocation.selectedItemPosition
+
             // Build the post information.
             // The DAO supplies the online media URL after uploading.
             val post = FeedPost(
                 authorUsername = username,
                 caption = caption,
-                mediaType = mediaType
+                mediaType = mediaType,
+                locationName = if (spinnerIndex == 0) null else cachedLocations[spinnerIndex - 1].name,
+                latitude = if (spinnerIndex == 0) null else cachedLocations[spinnerIndex - 1].latitude,
+                longitude = if (spinnerIndex == 0) null else cachedLocations[spinnerIndex - 1].longitude
             )
 
             // Prevent repeated submissions while Firebase is working.

@@ -82,6 +82,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         // Retrieve the geographic coordinates associated with the post
         val latitude = post.latitude
         val longitude = post.longitude
+        val locationName = post.locationName
 
         // Only display the map button if the post has a location
         if (latitude != null && longitude != null) {
@@ -96,6 +97,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
                 // Pass the post's coordinates to the map activity
                 intent.putExtra(MapActivity.EXTRA_LATITUDE, latitude)
                 intent.putExtra(MapActivity.EXTRA_LONGITUDE, longitude)
+                intent.putExtra(MapActivity.EXTRA_LOCATION_NAME, locationName)
 
                 // Open the map screen with the selected post's location
                 context.startActivity(intent)

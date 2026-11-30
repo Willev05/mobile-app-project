@@ -16,6 +16,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback {
     companion object {
         const val EXTRA_LATITUDE = "latitude"
         const val EXTRA_LONGITUDE = "longitude"
+        const val EXTRA_LOCATION_NAME = "location_name"
     }
 
     private var googleMap: GoogleMap? = null
@@ -26,6 +27,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback {
     private val defaultLocation = LatLng(43.9458, -78.8966)
 
     private var targetLocation: LatLng = defaultLocation
+    private var targetName: String? = null
 
     private val defaultZoom = 16f
     private val minZoom = 12f
@@ -38,6 +40,7 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback {
         // Read coordinates sent from the previous screen
         val lat = intent.getDoubleExtra(EXTRA_LATITUDE, Double.NaN)
         val lng = intent.getDoubleExtra(EXTRA_LONGITUDE, Double.NaN)
+        targetName = intent.getStringExtra(EXTRA_LOCATION_NAME)
         // if the intent doesn't include coordinates, use the default
         if (!lat.isNaN() && !lng.isNaN()) {
             targetLocation = LatLng(lat, lng)
@@ -70,6 +73,6 @@ class MapActivity : AppCompatActivity(), OnMapReadyCallback {
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(targetLocation, defaultZoom))
 
         // Optional: drop a pin at that spot
-        map.addMarker(MarkerOptions().position(targetLocation))
+        map.addMarker(MarkerOptions().position(targetLocation).title(targetName))
     }
 }

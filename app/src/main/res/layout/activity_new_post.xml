@@ -61,10 +61,21 @@
         android:inputType="textMultiLine"
         android:textColor="@color/black_text"
         android:textColorHint="@color/subheader_black"
-        app:layout_constraintBottom_toTopOf="@id/btnUpload"
+        app:layout_constraintBottom_toTopOf="@id/spinLocation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvNewPost" />
+
+    <Spinner
+        android:id="@+id/spinLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toTopOf="@id/btnUpload"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etCaption"
+        app:layout_constraintVertical_chainStyle="packed"/>
 
     <!-- Label beside the attachment button. -->
     <TextView
@@ -93,7 +104,7 @@
         app:layout_constraintBottom_toTopOf="@id/previewContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/tvUpload"
-        app:layout_constraintTop_toBottomOf="@id/etCaption" />
+        app:layout_constraintTop_toBottomOf="@id/spinLocation" />
 
     <!-- Holds everything related to the selected attachment.
 

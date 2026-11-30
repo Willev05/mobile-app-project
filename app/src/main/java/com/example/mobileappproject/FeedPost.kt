@@ -10,5 +10,6 @@ data class FeedPost(
 
     // Optional geographic coordinates associated with the post
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val locationName: String? = null
 )

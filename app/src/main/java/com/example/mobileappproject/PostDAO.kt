@@ -31,7 +31,10 @@ class PostDAO(context: Context) {
                             caption = document.getString("caption") ?: "",
                             mediaURL = document.getString("media_url") ?: "",
                             mediaType = document.getString("media_type") ?: "None",
-                            timestamp = document.getLong("created_timestamp") ?: 0L
+                            timestamp = document.getLong("created_timestamp") ?: 0L,
+                            locationName = document.getString("location_name"),
+                            latitude = document.getDouble("latitude"),
+                            longitude = document.getDouble("longitude")
                         )
                     )
                 }
@@ -88,16 +91,35 @@ class PostDAO(context: Context) {
     }
 
     private fun savePostToFirestore(post: FeedPost, mediaUrl: String, onComplete: (Boolean) -> Unit) {
-        val postMap = hashMapOf(
-            "username" to post.authorUsername,
-            "caption" to post.caption,
-            "media_url" to mediaUrl,
-            "media_type" to post.mediaType,
-            "created_timestamp" to System.currentTimeMillis()
-        )
 
-        db.collection("posts").add(postMap)
-            .addOnSuccessListener { onComplete(true) }
-            .addOnFailureListener { onComplete(false) }
+        if (post.latitude != null && post.longitude != null && post.locationName != null) {
+            val postMap = hashMapOf(
+                "username" to post.authorUsername,
+                "caption" to post.caption,
+                "media_url" to mediaUrl,
+                "media_type" to post.mediaType,
+                "created_timestamp" to System.currentTimeMillis(),
+                "location_name" to post.locationName,
+                "latitude" to post.latitude,
+                "longitude" to post.longitude
+            )
+
+            db.collection("posts").add(postMap)
+                .addOnSuccessListener { onComplete(true) }
+                .addOnFailureListener { onComplete(false) }
+        }
+        else {
+            val postMap = hashMapOf(
+                "username" to post.authorUsername,
+                "caption" to post.caption,
+                "media_url" to mediaUrl,
+                "media_type" to post.mediaType,
+                "created_timestamp" to System.currentTimeMillis()
+            )
+
+            db.collection("posts").add(postMap)
+                .addOnSuccessListener { onComplete(true) }
+                .addOnFailureListener { onComplete(false) }
+        }
     }
 }
