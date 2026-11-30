@@ -26,6 +26,10 @@ class FeedActivity : AppCompatActivity() {
     private lateinit var emptyMessage: TextView
     private var currentUsername = ""
     private lateinit var postDAO: PostDAO
+
+    //Used to cache the posts from Firebase, and search through them.
+    private lateinit var cachedPosts: List<FeedPost>
+    private var isCachedPostsReady = false
     private val newPostActivityLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -70,7 +74,7 @@ class FeedActivity : AppCompatActivity() {
             intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
             newPostActivityLauncher.launch(intentForNewPost)
         }
-        displayPosts()
+        subscribeToPosts()
 
         // button to map activity
         val mapButton = findViewById<MaterialButton>(R.id.mapButton)
@@ -86,12 +90,32 @@ class FeedActivity : AppCompatActivity() {
         displayPosts()
     }
 
-    private fun displayPosts() {
-        postDAO.getPosts { fetchedPosts ->
-            postAdapter.updatePosts(fetchedPosts)
-            emptyMessage.visibility = if (fetchedPosts.isEmpty()) View.VISIBLE else View.GONE
-            postList.visibility = if (fetchedPosts.isEmpty()) View.GONE else View.VISIBLE
+    //Subscribes to the posts snapshots. Whenever updates, the cached array will update.
+    private fun subscribeToPosts() {
+        postDAO.subscribeToPosts { posts ->
+            cachedPosts = posts
+            isCachedPostsReady = true
+            displayPosts()
         }
+    }
+
+    private fun displayPosts() {
+        if (!isCachedPostsReady) return
+
+        val query = searchInput.text.toString().trim().removePrefix("@")
+
+        val filteredList = if (query.isEmpty()) {
+            cachedPosts //Show everything if query is blank
+        } else {
+            cachedPosts.filter { post ->
+                post.caption.lowercase().contains(query) ||
+                        post.authorUsername.lowercase().contains(query)
+            }
+        }
+
+        postAdapter.updatePosts(filteredList)
+        emptyMessage.visibility = if (filteredList.isEmpty()) View.VISIBLE else View.GONE
+        postList.visibility = if (filteredList.isEmpty()) View.GONE else View.VISIBLE
     }
 
     companion object {

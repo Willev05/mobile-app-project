@@ -15,7 +15,7 @@ class PostDAO(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val storageRef = FirebaseStorage.getInstance().reference
 
-    fun getPosts(onResult: (List<FeedPost>) -> Unit) {
+    fun subscribeToPosts(onResult: (List<FeedPost>) -> Unit) {
         db.collection("posts")
             .orderBy("created_timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, error ->
