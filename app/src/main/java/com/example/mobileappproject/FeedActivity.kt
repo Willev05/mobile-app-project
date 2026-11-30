@@ -108,8 +108,8 @@ class FeedActivity : AppCompatActivity() {
             cachedPosts //Show everything if query is blank
         } else {
             cachedPosts.filter { post ->
-                post.caption.lowercase().contains(query) ||
-                        post.authorUsername.lowercase().contains(query)
+                post.caption.lowercase().contains(query.lowercase()) ||
+                        post.authorUsername.lowercase().contains(query.lowercase())
             }
         }
 
