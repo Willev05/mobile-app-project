@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -23,23 +24,12 @@ class FeedActivity : AppCompatActivity() {
     private lateinit var searchInput: EditText
     private lateinit var postList: RecyclerView
     private lateinit var emptyMessage: TextView
-    private var currentUsername = "demo_student"
-    private var currentUserid = -1L
+    private var currentUsername = ""
     private lateinit var postDAO: PostDAO
     private val newPostActivityLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK && result.data != null) {
-            val data = result.data!!
-            val caption = data.getStringExtra(NewPostActivity.EXTRA_CAPTION)
-            val mediaURL = data.getStringExtra(NewPostActivity.EXTRA_MEDIAURL)
-
-            postDAO.insert(FeedPost(
-                authorID = currentUserid,
-                caption = caption!!, //Will be not null since it is required on the other side.
-                mediaURL = mediaURL
-            ))
-
             searchInput.text.clear()
             displayPosts()
             postList.scrollToPosition(0)
@@ -67,8 +57,6 @@ class FeedActivity : AppCompatActivity() {
         val usernameFromLogin = intent.getStringExtra(EXTRA_USERNAME)?.trim()?.removePrefix("@")
         if (!usernameFromLogin.isNullOrBlank()) currentUsername = usernameFromLogin
 
-        currentUserid = intent.getLongExtra(EXTRA_USERID, -1)
-
         searchInput = findViewById(R.id.feedSearchInput)
         postList = findViewById(R.id.feedRecyclerView)
         emptyMessage = findViewById(R.id.feedEmptyMessage)
@@ -78,7 +66,9 @@ class FeedActivity : AppCompatActivity() {
 
         searchInput.doOnTextChanged { _, _, _, _ -> displayPosts() }
         findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener {
-            newPostActivityLauncher.launch(Intent(this, NewPostActivity::class.java))
+            val intentForNewPost = Intent(this, NewPostActivity::class.java)
+            intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
+            newPostActivityLauncher.launch(intentForNewPost)
         }
         displayPosts()
 
@@ -97,13 +87,11 @@ class FeedActivity : AppCompatActivity() {
     }
 
     private fun displayPosts() {
-        val query = searchInput.text.toString().trim().removePrefix("@")
-
-        val matchingPosts = postDAO.getPostsFromLikeUsernameCaption(query)
-
-        postAdapter.updatePosts(matchingPosts)
-        emptyMessage.visibility = if (matchingPosts.isEmpty()) View.VISIBLE else View.GONE
-        postList.visibility = if (matchingPosts.isEmpty()) View.GONE else View.VISIBLE
+        postDAO.getPosts { fetchedPosts ->
+            postAdapter.updatePosts(fetchedPosts)
+            emptyMessage.visibility = if (fetchedPosts.isEmpty()) View.VISIBLE else View.GONE
+            postList.visibility = if (fetchedPosts.isEmpty()) View.GONE else View.VISIBLE
+        }
     }
 
     companion object {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "372946592238",
+    "project_id": "ridgebackconnect-7ff20",
+    "storage_bucket": "ridgebackconnect-7ff20.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:372946592238:android:f4d478ad808590d57aeeff",
+        "android_client_info": {
+          "package_name": "com.example.mobileappproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvMAf93g2HMoBl30j492yqmGbh71Mm9_c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

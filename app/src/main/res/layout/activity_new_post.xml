@@ -1,128 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".NewPostActivity"
-    android:background="@color/main_view_background">
+    android:background="@color/main_view_background"
+    tools:context=".NewPostActivity">
 
+    <!-- App name in the top-left corner. -->
     <TextView
         android:id="@+id/tvLogo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="RIDGEBACK CONNECT"
-        android:textSize="13sp"
-        android:textColor="@color/blue_text"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.1"
-        app:layout_constraintTop_toTopOf="parent"
+        android:text="RIDGEBACK CONNECT"
+        android:textColor="@color/blue_text"
+        android:textSize="13sp"
         app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Small orange line below the app name. -->
     <View
         android:layout_width="48dp"
         android:layout_height="3dp"
+        android:layout_marginStart="16dp"
         android:layout_marginTop="8dp"
         android:background="#F28C28"
-        app:layout_constraintTop_toBottomOf="@id/tvLogo"
         app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginStart="16dp"/>
+        app:layout_constraintTop_toBottomOf="@id/tvLogo" />
 
+    <!-- Heading above the caption box.
+         The packed chain keeps the form grouped vertically. -->
     <TextView
         android:id="@+id/tvNewPost"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:text="New Post"
+        android:textColor="@color/header_black"
         android:textSize="24sp"
         app:layout_constraintBottom_toTopOf="@id/etCaption"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
-        android:layout_marginBottom="16dp"
-        android:textColor="@color/header_black"/>
+        app:layout_constraintVertical_chainStyle="packed" />
 
+    <!-- User enters the post's caption here. -->
     <EditText
         android:id="@+id/etCaption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:ems="10"
         android:hint="Caption"
         android:inputType="textMultiLine"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvNewPost"
-        app:layout_constraintBottom_toTopOf="@id/btnUpload"
-        android:layout_marginBottom="16dp"
+        android:textColor="@color/black_text"
         android:textColorHint="@color/subheader_black"
-        android:textColor="@color/black_text"/>
+        app:layout_constraintBottom_toTopOf="@id/spinLocation"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvNewPost" />
 
+    <Spinner
+        android:id="@+id/spinLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toTopOf="@id/btnUpload"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/etCaption"
+        app:layout_constraintVertical_chainStyle="packed"/>
+
+    <!-- Label beside the attachment button. -->
     <TextView
         android:id="@+id/tvUpload"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Upload image:"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/btnUpload"
-        app:layout_constraintTop_toTopOf="@id/btnUpload"
+        android:text="Add Photo/Video:"
+        android:textColor="@color/black_text"
         app:layout_constraintBottom_toBottomOf="@id/btnUpload"
+        app:layout_constraintEnd_toStartOf="@id/btnUpload"
         app:layout_constraintHorizontal_chainStyle="packed"
-        android:textColor="@color/black_text"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnUpload" />
 
+    <!-- Kotlin will make this button open the attachment menu:
+         choose photo/video, take photo, or record video. -->
     <ImageButton
         android:id="@+id/btnUpload"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@android:drawable/stat_sys_upload"
-        app:backgroundTint="@color/button_orange"
-        android:layout_marginBottom="16dp"
         android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="Add photo or video"
+        app:backgroundTint="@color/button_orange"
+        app:srcCompat="@android:drawable/stat_sys_upload"
+        app:layout_constraintBottom_toTopOf="@id/previewContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/tvUpload"
-        app:layout_constraintTop_toBottomOf="@id/etCaption"
-        app:layout_constraintBottom_toTopOf="@id/ivImage"/>
+        app:layout_constraintTop_toBottomOf="@id/spinLocation" />
 
+    <!-- Holds everything related to the selected attachment.
+
+         Starts hidden because a new post has no attachment.
+         Kotlin will show this container after selecting media.
+
+         LinearLayout places its children one below another. -->
+    <LinearLayout
+        android:id="@+id/previewContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/btnPost"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnUpload">
+
+        <!-- Displays the selected photo.
+             For a video, Kotlin loads a frame as its thumbnail. -->
+        <ImageView
+            android:id="@+id/ivImage"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:contentDescription="Selected attachment preview"
+            android:scaleType="fitCenter" />
+
+        <!-- Shown only when the attachment is a video.
+             Opens VideoPlayerActivity to preview it. -->
+        <Button
+            android:id="@+id/btnPreviewVideo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Preview video"
+            android:visibility="gone"
+            app:backgroundTint="@color/blue_text"
+            android:textColor="@android:color/white" />
+
+        <!-- Removes the selected photo/video from the draft.
+             The caption stays in place. -->
+        <Button
+            android:id="@+id/btnRemoveMedia"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Remove attachment"
+            android:visibility="gone"
+            app:backgroundTint="@color/blue_text"
+            android:textColor="@android:color/white"
+            />
+
+
+    </LinearLayout>
+
+    <!-- Submits the caption and optional attachment.
+         Kotlin will change its text to Posting… during upload. -->
     <Button
         android:id="@+id/btnPost"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Post"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivImage"
-        app:layout_constraintBottom_toTopOf="@id/btnBack"
         android:layout_marginBottom="16dp"
-        app:backgroundTint="@color/button_orange"/>
+        android:text="Post"
+        app:backgroundTint="@color/button_orange"
+        app:layout_constraintBottom_toTopOf="@id/btnBack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/previewContainer" />
 
+    <!-- Returns to the feed without submitting the draft. -->
     <Button
         android:id="@+id/btnBack"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:text="Back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnPost"
+        app:backgroundTint="@color/button_orange"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="16dp"
-        app:backgroundTint="@color/button_orange"/>
-
-    <ImageView
-        android:id="@+id/ivImage"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        android:maxHeight="150dp"
-        android:scaleType="fitCenter"
-        app:srcCompat="@android:drawable/ic_menu_gallery"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnUpload"
-        app:layout_constraintBottom_toTopOf="@id/btnPost"
-        android:layout_marginBottom="16dp"
-        android:visibility="gone"/>
-
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnPost" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

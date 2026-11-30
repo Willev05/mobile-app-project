@@ -2,33 +2,46 @@ package com.example.mobileappproject
 
 import android.content.ContentValues
 import android.content.Context
+import com.google.firebase.firestore.FirebaseFirestore
 
 class UserDAO(context: Context) {
-    private val dbHelper = AppDBHelper(context)
+    private val db = FirebaseFirestore.getInstance()
+    private val usersCollection = db.collection("users")
 
-    fun insert(user: User) : Long {
-        val values = ContentValues()
-        values.put("username", user.username)
-        values.put("password", user.password)
-        return dbHelper.writableDatabase.insert("users", null, values)
-    }
-
-    fun getUserFromUsername(text: String) : User? {
-        val cursor = dbHelper.writableDatabase.query(
-            "users", null,
-            "username = ?", arrayOf(text),
-            null, null, null, "1"
+    fun insert(user: User, onComplete: (Boolean, String?) -> Unit) {
+        val userMap = hashMapOf(
+            "username" to user.username,
+            "password" to user.password
         )
 
-        var foundUser: User? = null
-        if (cursor.moveToFirst()) {
-            foundUser = User(
-                username = cursor.getString(cursor.getColumnIndexOrThrow("username")),
-                password = cursor.getString(cursor.getColumnIndexOrThrow("password")),
-                id = cursor.getLong(cursor.getColumnIndexOrThrow("id"))
-            )
-        }
-        cursor.close()
-        return foundUser
+        db.collection("users").document(user.username).set(userMap)
+            .addOnSuccessListener { documentRef ->
+                onComplete(true, user.username)
+            }
+            .addOnFailureListener {
+                onComplete(false, null)
+            }
+    }
+
+    fun getUserFromUsername(username: String, onResult: (User?) -> Unit) {
+        usersCollection
+            .whereEqualTo("username", username)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                if (!querySnapshot.isEmpty) {
+                    val doc = querySnapshot.documents[0]
+                    val user = User(
+                        username = doc.getString("username") ?: "",
+                        password = doc.getString("password") ?: ""
+                    )
+                    onResult(user)
+                } else {
+                    onResult(null) // No user found
+                }
+            }
+            .addOnFailureListener {
+                onResult(null) // Query failed
+            }
     }
 }
