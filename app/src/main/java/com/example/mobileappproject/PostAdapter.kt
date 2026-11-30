@@ -20,6 +20,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private var posts = emptyList<FeedPost>()
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        //All the required views from the layout.
         val username: TextView = view.findViewById(R.id.feedPostUsername)
         val date: TextView = view.findViewById(R.id.feedPostDate)
         val content: TextView = view.findViewById(R.id.feedPostContent)
@@ -36,6 +37,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
+        //Fill the simple text areas from the post.
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
         holder.date.text = SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault()).format(Date(post.timestamp)

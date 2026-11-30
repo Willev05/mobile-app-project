@@ -17,6 +17,8 @@ class PostDAO {
     private val storageRef = FirebaseStorage.getInstance().reference
 
     fun subscribeToPosts(onResult: (List<FeedPost>) -> Unit) : ListenerRegistration {
+        //Add a snapshot listener to the query. Ordered by time stamp. Snapshot listener will run the lambda every time the posts get updated.
+        //Once subscribed, must be unsubscribed to not leak data.
         return db.collection("posts")
             .orderBy("created_timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, error ->
@@ -44,28 +46,23 @@ class PostDAO {
     }
 
     fun insert(post: FeedPost, onComplete: (Boolean) -> Unit) {
+        //No need for media handle. Simply call the helper.
         savePostToFirestore(post, "", onComplete)
     }
 
-    fun insert(post: FeedPost, bitmap: Bitmap, onComplete: (Boolean) -> Unit) {
-        val imageRef = storageRef.child("post_images/${System.currentTimeMillis()}.jpg")
-
-        val baos = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos)
-        val data = baos.toByteArray()
-
-        imageRef.putBytes(data)
-            .continueWithTask { imageRef.downloadUrl }
-            .addOnSuccessListener { downloadUri ->
-                savePostToFirestore(post, downloadUri.toString(), onComplete)
-            }
-            .addOnFailureListener { onComplete(false) }
-    }
-
     fun insert(post: FeedPost, imageUri: Uri, onComplete: (Boolean) -> Unit) {
+        //Handle the image upload. Create a destination image link to put the stream into.
         val imageRef = storageRef.child("post_images/${System.currentTimeMillis()}.jpg")
+
+        //This will put an image onto firebase storage. continueWithTask will then follow it up with getting the public download URL for the image.
+        //Next, on success, save the post to Firestore.
         imageRef.putFile(imageUri)
-            .continueWithTask { imageRef.downloadUrl }
+            .continueWithTask { task ->
+                if (!task.isSuccessful) {
+                    task.exception?.let { throw it }
+                }
+                imageRef.downloadUrl
+            }
             .addOnSuccessListener { downloadUri ->
                 savePostToFirestore(post, downloadUri.toString(), onComplete)
             }
@@ -73,8 +70,11 @@ class PostDAO {
     }
 
     fun insertWithVideo(post: FeedPost, videoUri: Uri, onComplete: (Boolean) -> Unit) {
+        //Handle the video upload. Create a destination video link to put the stream into.
         val videoRef = storageRef.child("post_videos/${System.currentTimeMillis()}.mp4")
 
+        //This will put a video onto firebase storage. continueWithTask will then follow it up with getting the public download URL for the image.
+        //Next, on success, save the post to Firestore.
         videoRef.putFile(videoUri)
             .continueWithTask { task ->
                 if (!task.isSuccessful) {
@@ -92,7 +92,7 @@ class PostDAO {
     }
 
     private fun savePostToFirestore(post: FeedPost, mediaUrl: String, onComplete: (Boolean) -> Unit) {
-
+        //Check for location. If there is one, it will be included in the hashmap.
         if (post.latitude != null && post.longitude != null && post.locationName != null) {
             val postMap = hashMapOf(
                 "username" to post.authorUsername,
@@ -105,6 +105,7 @@ class PostDAO {
                 "longitude" to post.longitude
             )
 
+            //Simply add it to the collection. Then call onComplete with true/false depending on success or failure.
             db.collection("posts").add(postMap)
                 .addOnSuccessListener { onComplete(true) }
                 .addOnFailureListener { onComplete(false) }
@@ -118,6 +119,7 @@ class PostDAO {
                 "created_timestamp" to System.currentTimeMillis()
             )
 
+            //Simply add it to the collection. Then call onComplete with true/false depending on success or failure.
             db.collection("posts").add(postMap)
                 .addOnSuccessListener { onComplete(true) }
                 .addOnFailureListener { onComplete(false) }

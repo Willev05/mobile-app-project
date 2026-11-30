@@ -34,9 +34,11 @@ class FeedActivity : AppCompatActivity() {
     private var isCachedPostsReady = false
     private var postsListener: ListenerRegistration? = null
 
+    //Launcher used to launch the new post activity.
     private val newPostActivityLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        //Still a for results activity, although the results are not used anymore.
         if (result.resultCode == RESULT_OK && result.data != null) {
             searchInput.text.clear()
             displayPosts()
@@ -60,10 +62,11 @@ class FeedActivity : AppCompatActivity() {
             insets
         }
 
-
+        //Get the usernamed passed to us from the login activity.
         val usernameFromLogin = intent.getStringExtra(EXTRA_USERNAME)?.trim()?.removePrefix("@")
         if (!usernameFromLogin.isNullOrBlank()) currentUsername = usernameFromLogin
 
+        //Get all the views we need from the layout.
         searchInput = findViewById(R.id.feedSearchInput)
         postList = findViewById(R.id.feedRecyclerView)
         emptyMessage = findViewById(R.id.feedEmptyMessage)
@@ -71,7 +74,10 @@ class FeedActivity : AppCompatActivity() {
         postList.layoutManager = LinearLayoutManager(this)
         postList.adapter = postAdapter
 
+        //Update the displayed posts whenever the query changes.
         searchInput.doOnTextChanged { _, _, _, _ -> displayPosts() }
+
+        //When clicked, simply launch the new post activity.
         findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener {
             val intentForNewPost = Intent(this, NewPostActivity::class.java)
             intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
@@ -126,10 +132,12 @@ class FeedActivity : AppCompatActivity() {
     }
 
     private fun displayPosts() {
+        //If Firebase has not returned the array yet, do not run displayPosts.
         if (!isCachedPostsReady) return
 
         val query = searchInput.text.toString().trim().removePrefix("@")
 
+        //Simply filter the array by the query.
         val filteredList = if (query.isEmpty()) {
             cachedPosts //Show everything if query is blank
         } else {
@@ -139,6 +147,7 @@ class FeedActivity : AppCompatActivity() {
             }
         }
 
+        //Update the adapter with the new filtered list, and show/hide the message saying empty feed.
         postAdapter.updatePosts(filteredList)
         emptyMessage.visibility = if (filteredList.isEmpty()) View.VISIBLE else View.GONE
         postList.visibility = if (filteredList.isEmpty()) View.GONE else View.VISIBLE

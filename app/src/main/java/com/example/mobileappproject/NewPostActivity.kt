@@ -139,8 +139,11 @@ class NewPostActivity : AppCompatActivity() {
         locationDAO.getLocations { locations ->
             cachedLocations = locations
             val locationNames = mutableListOf<String>()
+            //Add a no location option if no location is wanted.
             locationNames.add("No Location")
             locationNames.addAll(locations.map{it.name})
+
+            //Prepare the adapter and add it to the spinner.
             val adapter = ArrayAdapter(
                 this,
                 R.layout.item_spinner,
@@ -148,6 +151,8 @@ class NewPostActivity : AppCompatActivity() {
             )
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spinLocation.adapter = adapter
+
+            //If there was a saved location, then set it again here.
             if (savedSpinnerSelection != null) {
                 spinLocation.setSelection(savedSpinnerSelection)
             }
@@ -252,8 +257,6 @@ class NewPostActivity : AppCompatActivity() {
             }
         }
 
-        val resultIntent = Intent()
-
         btnUpload.setOnClickListener {
             val options = arrayOf(
                 "Choose photo or video",
@@ -261,6 +264,7 @@ class NewPostActivity : AppCompatActivity() {
                 "Record video"
             )
 
+            //Prepare an alert dialog to let the user select their medias to attach.
             uploadDialog = AlertDialog.Builder(this)
                 .setTitle("Add an attachment")
                 .setItems(options) { _, choice ->

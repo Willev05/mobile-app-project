@@ -9,13 +9,14 @@ class LocationDAO {
     private val locationsCollection = db.collection("locations")
 
     fun getLocations(onResult: (List<Location>) -> Unit) {
+        //Get the locations, ordered by the document id, in this case, the location name.
         locationsCollection.orderBy(FieldPath.documentId(), Query.Direction.ASCENDING)
-            .addSnapshotListener { snapshots, exception ->
-                if (exception != null || snapshots == null) return@addSnapshotListener
+            .get().addOnSuccessListener { documents ->
+                //Simply check if null, then create the locations from all the documents.
+                if (documents == null) return@addOnSuccessListener
 
                 val locations = mutableListOf<Location>()
-
-                snapshots.forEach { document ->
+                documents.forEach { document ->
                     locations.add(Location(
                         name = document.id,
                         longitude = document.getDouble("longitude") ?: 0.0,

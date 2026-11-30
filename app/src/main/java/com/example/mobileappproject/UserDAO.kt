@@ -21,6 +21,7 @@ class UserDAO {
                     "password" to user.password
                 )
 
+                //Simply add it to the collection. Then call onComplete with true/false depending on success or failure.
                 userRef.set(userMap)
                     .addOnSuccessListener {
                         onComplete(true, user.username)
@@ -35,6 +36,7 @@ class UserDAO {
     }
 
     fun getUserFromUsername(username: String, onResult: (User?) -> Unit) {
+        //Get the user from username. Check if equal, limit 1, and return the user, if found.
         usersCollection
             .whereEqualTo("username", username)
             .limit(1)
@@ -48,11 +50,11 @@ class UserDAO {
                     )
                     onResult(user)
                 } else {
-                    onResult(null) // No user found
+                    onResult(null)
                 }
             }
             .addOnFailureListener {
-                onResult(null) // Query failed
+                onResult(null)
             }
     }
 }
