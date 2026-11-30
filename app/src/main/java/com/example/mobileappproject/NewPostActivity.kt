@@ -17,11 +17,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import android.content.ActivityNotFoundException
+import android.os.PersistableBundle
 import android.util.Log
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
+import androidx.savedstate.serialization.saved
 
 class NewPostActivity : AppCompatActivity() {
     private lateinit var etCaption: EditText
@@ -33,6 +36,8 @@ class NewPostActivity : AppCompatActivity() {
     private var mediaURI: Uri? = null
     private lateinit var postDAO: PostDAO
     private val locationDAO = LocationDAO()
+    private var username: String? = null
+    private var uploadDialog: AlertDialog? = null
 
     // The new preview controls from our XML.
     private lateinit var previewContainer: View
@@ -111,6 +116,26 @@ class NewPostActivity : AppCompatActivity() {
         btnPreviewVideo = findViewById(R.id.btnPreviewVideo)
         btnRemoveMedia = findViewById(R.id.btnRemoveMedia)
 
+        //Get the instance data, from either intent or saved instance.
+        username = intent.getStringExtra(EXTRA_USERNAME)
+
+        //Check the saved instance.
+        val savedUsername = savedInstanceState?.getString(CURRENT_USERNAME)
+        if (savedUsername != null) {
+            username = savedUsername
+        }
+        val savedSpinnerSelection = savedInstanceState?.getInt(SPINNER_SELECTION) //Will have to be handled whenever spinner is populated.
+        val savedMediaType = savedInstanceState?.getString(MEDIA_TYPE)
+        if (savedMediaType != null) {
+            mediaType = savedMediaType
+        }
+        val savedMediaURI = savedInstanceState?.getString(MEDIA_URI)
+        if (!savedMediaURI.isNullOrBlank()) {
+            Log.d("New Post", "Triggered with URI of: $savedMediaURI")
+            mediaURI = savedMediaURI.toUri()
+            showMedia(mediaURI!!, savedMediaType!!)
+        }
+
         //Fill the spinner with data from Firestore.
         locationDAO.getLocations { locations ->
             cachedLocations = locations
@@ -119,11 +144,14 @@ class NewPostActivity : AppCompatActivity() {
             locationNames.addAll(locations.map{it.name})
             val adapter = ArrayAdapter(
                 this,
-                android.R.layout.simple_spinner_item,
+                R.layout.item_spinner,
                 locationNames
             )
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             spinLocation.adapter = adapter
+            if (savedSpinnerSelection != null) {
+                spinLocation.setSelection(savedSpinnerSelection)
+            }
         }
 
         // Open our separate player to preview the selected video.
@@ -141,8 +169,6 @@ class NewPostActivity : AppCompatActivity() {
             ivImage.setImageDrawable(null)
             previewContainer.visibility = View.GONE
         }
-
-        val username = intent.getStringExtra(EXTRA_USERNAME)
 
         btnBack.setOnClickListener {
             finish()
@@ -175,7 +201,7 @@ class NewPostActivity : AppCompatActivity() {
             // Build the post information.
             // The DAO supplies the online media URL after uploading.
             val post = FeedPost(
-                authorUsername = username,
+                authorUsername = username!!,
                 caption = caption,
                 mediaType = mediaType,
                 locationName = if (spinnerIndex == 0) null else cachedLocations[spinnerIndex - 1].name,
@@ -236,7 +262,7 @@ class NewPostActivity : AppCompatActivity() {
                 "Record video"
             )
 
-            AlertDialog.Builder(this)
+            uploadDialog = AlertDialog.Builder(this)
                 .setTitle("Add an attachment")
                 .setItems(options) { _, choice ->
 
@@ -262,6 +288,21 @@ class NewPostActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+    }
+
+    //Save all transiant data, not including edit text since they are handled automatically by android.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(SPINNER_SELECTION, spinLocation.selectedItemPosition)
+        outState.putString(MEDIA_URI, mediaURI?.toString() ?: "")
+        outState.putString(MEDIA_TYPE, mediaType)
+        outState.putString(CURRENT_USERNAME, username)
+    }
+
+    //On destroy, we need to dismiss the Alert window to not cause any leaks.
+    override fun onDestroy() {
+        super.onDestroy()
+        uploadDialog?.dismiss()
     }
 
     // Remember the selected file and update its preview.
@@ -347,5 +388,9 @@ class NewPostActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_USERNAME = "username"
+        const val SPINNER_SELECTION = "spinner_index"
+        const val MEDIA_URI = "media_uri"
+        const val MEDIA_TYPE = "media_type"
+        const val CURRENT_USERNAME = "current_username"
     }
 }

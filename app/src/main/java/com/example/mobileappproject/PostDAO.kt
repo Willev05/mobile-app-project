@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.storage.FirebaseStorage
 import java.io.ByteArrayOutputStream
@@ -15,8 +16,8 @@ class PostDAO(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val storageRef = FirebaseStorage.getInstance().reference
 
-    fun subscribeToPosts(onResult: (List<FeedPost>) -> Unit) {
-        db.collection("posts")
+    fun subscribeToPosts(onResult: (List<FeedPost>) -> Unit) : ListenerRegistration {
+        return db.collection("posts")
             .orderBy("created_timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, error ->
                 if (error != null || snapshots == null) return@addSnapshotListener

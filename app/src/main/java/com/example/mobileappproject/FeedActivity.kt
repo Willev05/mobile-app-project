@@ -2,6 +2,7 @@ package com.example.mobileappproject
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -18,6 +19,7 @@ import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.firestore.ListenerRegistration
 
 class FeedActivity : AppCompatActivity() {
     private lateinit var postAdapter: PostAdapter
@@ -30,6 +32,8 @@ class FeedActivity : AppCompatActivity() {
     //Used to cache the posts from Firebase, and search through them.
     private lateinit var cachedPosts: List<FeedPost>
     private var isCachedPostsReady = false
+    private var postsListener: ListenerRegistration? = null
+
     private val newPostActivityLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -74,10 +78,19 @@ class FeedActivity : AppCompatActivity() {
             intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
             newPostActivityLauncher.launch(intentForNewPost)
         }
-        subscribeToPosts()
 
         // button to map activity
         val mapButton = findViewById<MaterialButton>(R.id.mapButton)
+
+        //Get the saved instance data, if applicable
+        val savedQuery = savedInstanceState?.getString(ACTIVE_SEARCH_QUERY)
+        if (savedQuery != null) {
+            searchInput.setText(savedQuery)
+        }
+        val savedCurrentUsername = savedInstanceState?.getString(CURRENT_USERNAME)
+        if (savedCurrentUsername != null) {
+            currentUsername = savedCurrentUsername
+        }
 
         mapButton.setOnClickListener {
             val intent = Intent(this, MapActivity::class.java)
@@ -85,14 +98,28 @@ class FeedActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        displayPosts()
+    //When the user gets to the screen, register the posts listener.
+    override fun onStart() {
+        super.onStart()
+        postsListener = subscribeToPosts()
+    }
+
+    //Remove the registration from the posts updates when the user leaves the screen.
+    override fun onStop() {
+        super.onStop()
+        postsListener?.remove()
+    }
+
+    //Keep the query though activity destruction by android.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(ACTIVE_SEARCH_QUERY, searchInput.text.toString())
+        outState.putString(CURRENT_USERNAME, currentUsername)
     }
 
     //Subscribes to the posts snapshots. Whenever updates, the cached array will update.
-    private fun subscribeToPosts() {
-        postDAO.subscribeToPosts { posts ->
+    private fun subscribeToPosts() : ListenerRegistration {
+        return postDAO.subscribeToPosts { posts ->
             cachedPosts = posts
             isCachedPostsReady = true
             displayPosts()
@@ -120,6 +147,7 @@ class FeedActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_USERNAME = "username"
-        const val EXTRA_USERID = "userid"
+        const val ACTIVE_SEARCH_QUERY = "search_query"
+        const val CURRENT_USERNAME = "current_username"
     }
 }
