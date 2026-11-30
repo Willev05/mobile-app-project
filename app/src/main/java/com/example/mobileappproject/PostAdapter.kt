@@ -16,7 +16,7 @@ import java.util.Date
 import java.util.Locale
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
-class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+class PostAdapter(private var currentUsername: String, private val onDelete: (FeedPost) -> Unit) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private var posts = emptyList<FeedPost>()
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,6 +28,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
         // Reference to the button for viewing the post's location
         val location: Button = view.findViewById(R.id.feedPostLocation)
+        val delete: Button = view.findViewById(R.id.btnDelete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -50,6 +51,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         holder.image.setImageDrawable(null)
         holder.image.setOnClickListener(null)
         holder.image.visibility = View.GONE
+        holder.delete.visibility = View.GONE
 
         if (post.mediaURL.isNotBlank()) {
             holder.image.visibility = View.VISIBLE
@@ -112,6 +114,12 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
             // Hide the button for posts without a location
             holder.location.visibility = View.GONE
             holder.location.setOnClickListener(null)
+        }
+
+        if (currentUsername == post.authorUsername) {
+            holder.delete.visibility = View.VISIBLE
+
+            holder.delete.setOnClickListener { onDelete(post) }
         }
     }
 

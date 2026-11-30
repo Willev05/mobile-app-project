@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.firestore.ListenerRegistration
+import org.w3c.dom.Text
 
 class FeedActivity : AppCompatActivity() {
     private lateinit var postAdapter: PostAdapter
@@ -70,7 +71,7 @@ class FeedActivity : AppCompatActivity() {
         searchInput = findViewById(R.id.feedSearchInput)
         postList = findViewById(R.id.feedRecyclerView)
         emptyMessage = findViewById(R.id.feedEmptyMessage)
-        postAdapter = PostAdapter()
+        postAdapter = PostAdapter(currentUsername, ::onDeleteForPosts)
         postList.layoutManager = LinearLayoutManager(this)
         postList.adapter = postAdapter
 
@@ -82,6 +83,11 @@ class FeedActivity : AppCompatActivity() {
             val intentForNewPost = Intent(this, NewPostActivity::class.java)
             intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
             newPostActivityLauncher.launch(intentForNewPost)
+        }
+
+        //Simply finish when clicked.
+        findViewById<Button>(R.id.logoutButton).setOnClickListener {
+            finish()
         }
 
         // button to map activity
@@ -96,6 +102,10 @@ class FeedActivity : AppCompatActivity() {
         if (savedCurrentUsername != null) {
             currentUsername = savedCurrentUsername
         }
+
+        //Update the textview for username
+        val tvUsername = findViewById<TextView>(R.id.tvUsername)
+        tvUsername.setText("@$usernameFromLogin")
 
         mapButton.setOnClickListener {
             val intent = Intent(this, MapActivity::class.java)
@@ -151,6 +161,17 @@ class FeedActivity : AppCompatActivity() {
         postAdapter.updatePosts(filteredList)
         emptyMessage.visibility = if (filteredList.isEmpty()) View.VISIBLE else View.GONE
         postList.visibility = if (filteredList.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun onDeleteForPosts(post: FeedPost) {
+        postDAO.delete(post, {success ->
+            if (success) {
+                Toast.makeText(this, "Post deleted.", Toast.LENGTH_SHORT).show()
+            }
+            else {
+                Toast.makeText(this, "Could not delete post.", Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
     companion object {

@@ -45,6 +45,26 @@ class PostDAO {
             }
     }
 
+    fun delete(post: FeedPost, onComplete: (Boolean) -> Unit) {
+        //Deletes the specified post.
+        db.collection("posts").document(post.id)
+            .delete()
+            .addOnSuccessListener {
+                //Remove associated media if applicable.
+                if (post.mediaType != "None" && post.mediaURL.startsWith("http")) {
+                    val storageRef = FirebaseStorage.getInstance().getReferenceFromUrl(post.mediaURL)
+                    storageRef.delete().addOnFailureListener { e ->
+                        Log.e("Firebase", "Failed to delete media file", e)
+                    }
+                }
+                onComplete(true)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firebase", "Failed to delete post", e)
+                onComplete(false)
+            }
+    }
+
     fun insert(post: FeedPost, onComplete: (Boolean) -> Unit) {
         //No need for media handle. Simply call the helper.
         savePostToFirestore(post, "", onComplete)

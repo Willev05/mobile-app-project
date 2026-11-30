@@ -52,7 +52,6 @@ class MainActivity : AppCompatActivity() {
                 val intentForFeed = Intent(this, FeedActivity::class.java)
                 intentForFeed.putExtra(FeedActivity.EXTRA_USERNAME, username)
                 startActivity(intentForFeed)
-                finish()
             })
         }
 
