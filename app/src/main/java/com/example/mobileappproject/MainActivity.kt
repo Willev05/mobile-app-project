@@ -11,7 +11,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var userDAO: UserDAO
+    private var userDAO = UserDAO()
     private lateinit var etUsername: EditText
     private lateinit var etPassword: EditText
 
@@ -20,16 +20,20 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        userDAO = UserDAO(this)
+        //Get the views from the layout.
         etUsername = findViewById<EditText>(R.id.etUsername)
         etPassword = findViewById<EditText>(R.id.etPassword)
 
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val btnSignup = findViewById<Button>(R.id.btnSignup)
 
+        //Prepare the btnLogin listener
         btnLogin.setOnClickListener {
+            //Get current username/password
             val username = etUsername.text.toString()
             val password = etPassword.text.toString()
+
+            //Request the user matching username
             userDAO.getUserFromUsername(username, {user ->
                 if (user == null) {
                     etUsername.error = "Username does not exist! Try to signup?"
@@ -37,6 +41,7 @@ class MainActivity : AppCompatActivity() {
                     return@getUserFromUsername
                 }
 
+                //Simply try to match the password. If it matches, launch the next activity and pass the username in.
                 if (password != user.password) {
                     etPassword.error = "Password is invalid!"
                     etPassword.requestFocus()
@@ -47,18 +52,19 @@ class MainActivity : AppCompatActivity() {
                 val intentForFeed = Intent(this, FeedActivity::class.java)
                 intentForFeed.putExtra(FeedActivity.EXTRA_USERNAME, username)
                 startActivity(intentForFeed)
-                finish()
             })
         }
 
+        //The signup logic.
         btnSignup.setOnClickListener {
             val username = etUsername.text.toString()
             val password = etPassword.text.toString()
             val user = User(username = username, password = password)
 
-            userDAO.insert(user, {complete, id ->
-                if (complete) {
-                    etUsername.error = "Username already exists! Try to login?"
+            //Try to insert into the database. If it already exists, error.
+            userDAO.insert(user, {complete, errorMsg ->
+                if (!complete) {
+                    etUsername.error = "Could not make account: $errorMsg"
                     etUsername.requestFocus()
                 }
                 else {

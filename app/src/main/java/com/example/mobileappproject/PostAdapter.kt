@@ -11,12 +11,16 @@ import androidx.core.net.toUri
 import android.content.Intent
 import android.widget.Button
 import com.bumptech.glide.Glide
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // The adapter connects each FeedPost to one item_feed_post.xml card.
-class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+class PostAdapter(private var currentUsername: String, private val onDelete: (FeedPost) -> Unit) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private var posts = emptyList<FeedPost>()
 
     class PostViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        //All the required views from the layout.
         val username: TextView = view.findViewById(R.id.feedPostUsername)
         val date: TextView = view.findViewById(R.id.feedPostDate)
         val content: TextView = view.findViewById(R.id.feedPostContent)
@@ -24,6 +28,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
         // Reference to the button for viewing the post's location
         val location: Button = view.findViewById(R.id.feedPostLocation)
+        val delete: Button = view.findViewById(R.id.btnDelete)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -33,9 +38,11 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
+        //Fill the simple text areas from the post.
         val post = posts[position]
         holder.username.text = "@${post.authorUsername}"
-        holder.date.text = post.timestamp.toString()
+        holder.date.text = SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault()).format(Date(post.timestamp)
+        )
         holder.content.text = post.caption
 
         // Clear the previous attachment and click action.
@@ -44,6 +51,7 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
         holder.image.setImageDrawable(null)
         holder.image.setOnClickListener(null)
         holder.image.visibility = View.GONE
+        holder.delete.visibility = View.GONE
 
         if (post.mediaURL.isNotBlank()) {
             holder.image.visibility = View.VISIBLE
@@ -106,6 +114,12 @@ class PostAdapter : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
             // Hide the button for posts without a location
             holder.location.visibility = View.GONE
             holder.location.setOnClickListener(null)
+        }
+
+        if (currentUsername == post.authorUsername) {
+            holder.delete.visibility = View.VISIBLE
+
+            holder.delete.setOnClickListener { onDelete(post) }
         }
     }
 

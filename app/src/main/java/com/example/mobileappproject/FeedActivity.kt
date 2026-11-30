@@ -2,6 +2,7 @@ package com.example.mobileappproject
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -18,6 +19,8 @@ import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.firestore.ListenerRegistration
+import org.w3c.dom.Text
 
 class FeedActivity : AppCompatActivity() {
     private lateinit var postAdapter: PostAdapter
@@ -25,10 +28,18 @@ class FeedActivity : AppCompatActivity() {
     private lateinit var postList: RecyclerView
     private lateinit var emptyMessage: TextView
     private var currentUsername = ""
-    private lateinit var postDAO: PostDAO
+    private var postDAO = PostDAO()
+
+    //Used to cache the posts from Firebase, and search through them.
+    private lateinit var cachedPosts: List<FeedPost>
+    private var isCachedPostsReady = false
+    private var postsListener: ListenerRegistration? = null
+
+    //Launcher used to launch the new post activity.
     private val newPostActivityLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        //Still a for results activity, although the results are not used anymore.
         if (result.resultCode == RESULT_OK && result.data != null) {
             searchInput.text.clear()
             displayPosts()
@@ -52,28 +63,49 @@ class FeedActivity : AppCompatActivity() {
             insets
         }
 
-        postDAO = PostDAO(this)
-
+        //Get the usernamed passed to us from the login activity.
         val usernameFromLogin = intent.getStringExtra(EXTRA_USERNAME)?.trim()?.removePrefix("@")
         if (!usernameFromLogin.isNullOrBlank()) currentUsername = usernameFromLogin
 
+        //Get all the views we need from the layout.
         searchInput = findViewById(R.id.feedSearchInput)
         postList = findViewById(R.id.feedRecyclerView)
         emptyMessage = findViewById(R.id.feedEmptyMessage)
-        postAdapter = PostAdapter()
+        postAdapter = PostAdapter(currentUsername, ::onDeleteForPosts)
         postList.layoutManager = LinearLayoutManager(this)
         postList.adapter = postAdapter
 
+        //Update the displayed posts whenever the query changes.
         searchInput.doOnTextChanged { _, _, _, _ -> displayPosts() }
+
+        //When clicked, simply launch the new post activity.
         findViewById<Button>(R.id.feedCreatePostButton).setOnClickListener {
             val intentForNewPost = Intent(this, NewPostActivity::class.java)
             intentForNewPost.putExtra(EXTRA_USERNAME, usernameFromLogin)
             newPostActivityLauncher.launch(intentForNewPost)
         }
-        displayPosts()
+
+        //Simply finish when clicked.
+        findViewById<Button>(R.id.logoutButton).setOnClickListener {
+            finish()
+        }
 
         // button to map activity
         val mapButton = findViewById<MaterialButton>(R.id.mapButton)
+
+        //Get the saved instance data, if applicable
+        val savedQuery = savedInstanceState?.getString(ACTIVE_SEARCH_QUERY)
+        if (savedQuery != null) {
+            searchInput.setText(savedQuery)
+        }
+        val savedCurrentUsername = savedInstanceState?.getString(CURRENT_USERNAME)
+        if (savedCurrentUsername != null) {
+            currentUsername = savedCurrentUsername
+        }
+
+        //Update the textview for username
+        val tvUsername = findViewById<TextView>(R.id.tvUsername)
+        tvUsername.setText("@$usernameFromLogin")
 
         mapButton.setOnClickListener {
             val intent = Intent(this, MapActivity::class.java)
@@ -81,21 +113,70 @@ class FeedActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        displayPosts()
+    //When the user gets to the screen, register the posts listener.
+    override fun onStart() {
+        super.onStart()
+        postsListener = subscribeToPosts()
+    }
+
+    //Remove the registration from the posts updates when the user leaves the screen.
+    override fun onStop() {
+        super.onStop()
+        postsListener?.remove()
+    }
+
+    //Keep the query though activity destruction by android.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(ACTIVE_SEARCH_QUERY, searchInput.text.toString())
+        outState.putString(CURRENT_USERNAME, currentUsername)
+    }
+
+    //Subscribes to the posts snapshots. Whenever updates, the cached array will update.
+    private fun subscribeToPosts() : ListenerRegistration {
+        return postDAO.subscribeToPosts { posts ->
+            cachedPosts = posts
+            isCachedPostsReady = true
+            displayPosts()
+        }
     }
 
     private fun displayPosts() {
-        postDAO.getPosts { fetchedPosts ->
-            postAdapter.updatePosts(fetchedPosts)
-            emptyMessage.visibility = if (fetchedPosts.isEmpty()) View.VISIBLE else View.GONE
-            postList.visibility = if (fetchedPosts.isEmpty()) View.GONE else View.VISIBLE
+        //If Firebase has not returned the array yet, do not run displayPosts.
+        if (!isCachedPostsReady) return
+
+        val query = searchInput.text.toString().trim().removePrefix("@")
+
+        //Simply filter the array by the query.
+        val filteredList = if (query.isEmpty()) {
+            cachedPosts //Show everything if query is blank
+        } else {
+            cachedPosts.filter { post ->
+                post.caption.lowercase().contains(query.lowercase()) ||
+                        post.authorUsername.lowercase().contains(query.lowercase())
+            }
         }
+
+        //Update the adapter with the new filtered list, and show/hide the message saying empty feed.
+        postAdapter.updatePosts(filteredList)
+        emptyMessage.visibility = if (filteredList.isEmpty()) View.VISIBLE else View.GONE
+        postList.visibility = if (filteredList.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun onDeleteForPosts(post: FeedPost) {
+        postDAO.delete(post, {success ->
+            if (success) {
+                Toast.makeText(this, "Post deleted.", Toast.LENGTH_SHORT).show()
+            }
+            else {
+                Toast.makeText(this, "Could not delete post.", Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
     companion object {
         const val EXTRA_USERNAME = "username"
-        const val EXTRA_USERID = "userid"
+        const val ACTIVE_SEARCH_QUERY = "search_query"
+        const val CURRENT_USERNAME = "current_username"
     }
 }

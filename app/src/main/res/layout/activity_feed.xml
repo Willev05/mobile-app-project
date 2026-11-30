@@ -54,9 +54,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Prototype · temporary demo posts"
-            android:textSize="12sp"
-            android:textColor="#AA4608" />
+            android:text="username"
+            android:textColor="@color/blue_text"
+            android:textStyle="bold"
+            android:id="@+id/tvUsername"/>
 
         <EditText
             android:id="@+id/feedSearchInput"
@@ -82,8 +83,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/feedCreatePostButton"
-                android:layout_width="165dp"
-                android:layout_height="56dp"
+                android:layout_width="110dp"
+                android:layout_height="60dp"
                 android:layout_marginTop="8dp"
                 android:text="+ New post"
                 android:textAllCaps="false"
@@ -93,10 +94,21 @@
                 app:cornerRadius="10dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/mapButton"
-                android:layout_width="165dp"
-                android:layout_height="56dp"
+                android:layout_width="110dp"
+                android:layout_height="60dp"
                 android:layout_marginTop="8dp"
                 android:text="View Map"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                app:backgroundTint="@color/button_orange"
+                app:cornerRadius="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/logoutButton"
+                android:layout_width="110dp"
+                android:layout_height="60dp"
+                android:layout_marginTop="8dp"
+                android:text="Logout/back"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
@@ -131,13 +143,4 @@
             android:textColor="@color/subheader_black"
             android:visibility="gone" />
     </FrameLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="10dp"
-        android:text="Temporary posts · database connection pending"
-        android:textSize="12sp"
-        android:textColor="@color/subheader_black" />
 </LinearLayout>
